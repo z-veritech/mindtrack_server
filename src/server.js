@@ -14,7 +14,24 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const API_URL = process.env.API_URL || `http://localhost:${PORT}/api`;
 
-app.use(cors());
+const corsOrigins = () => {
+  const raw = process.env.CLIENT_ORIGINS || process.env.CLIENT_ORIGIN;
+  if (!raw || !String(raw).trim()) return true;
+  return String(raw)
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+};
+
+app.use(
+  cors({
+    origin: corsOrigins(),
+    credentials: false,
+    methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+    optionsSuccessStatus: 204,
+  }),
+);
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
 
